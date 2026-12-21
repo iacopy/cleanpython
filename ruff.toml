@@ -1,0 +1,7 @@
+# Ruff configuration: https://docs.astral.sh/ruff/configuration/
+# Keep line-length in sync with max-line-length in pylintrc and .editorconfig
+line-length = 100
+
+[lint.isort]
+# one import per line: smaller diffs and fewer merge conflicts
+force-single-line = true

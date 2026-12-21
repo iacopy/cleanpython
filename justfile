@@ -47,22 +47,18 @@ MIN_COVERAGE := '100'
 
 # rename project and author (please use lowercase for project name)
 @rename project author:
-    mv src/cleanpython src/{{project}}
-    # replace string "Cleanpython" with {{project}} and "iacopy" with {{author}} in files
-    sed -i "" -e s/cleanpython/"{{project}}"/g tests/test_app.py
-    sed -i "" -e s/cleanpython/"{{project}}"/g tests/test_foobar.py
-    sed -i "" -e s/Cleanpython/"{{project}}"/g -e s/cleanpython/"{{project}}"/g -e s/iacopy/"{{author}}"/g pyproject.toml
-    sed -i "" s/"Clean code with batteries included."/"Project description placeholder"/g pyproject.toml
-    sed -i "" s/iacopy/"{{author}}"/g LICENSE
+    git mv src/cleanpython src/{{project}}
+    # replace "cleanpython" with {{project}} and "iacopy" with {{author}}
+    # (perl -pi works the same on Linux and macOS, unlike sed -i)
+    perl -pi -e 's/cleanpython/{{project}}/g' tests/test_app.py tests/test_foobar.py docs/app.md
+    perl -pi -e 's/iacopy/{{author}}/g' LICENSE
 
-    # Overwrite the default docs/index.md
-    echo "# {{project}}\n" > docs/index.md
-    # Overwrite the default README.md
-    echo "# {{project}}\n" > README.md
+    # Overwrite the default docs/index.md and README.md
+    printf '# %s\n' "{{project}}" > docs/index.md
+    printf '# %s\n' "{{project}}" > README.md
 
     # Stage all changes and show them
     git add -u  # add modified files
-    git add src/{{project}}  # add renamed folder
     git diff --cached --stat  # show staged files
 
     echo
@@ -88,7 +84,7 @@ MIN_COVERAGE := '100'
 @install:
     pip install --upgrade pip
     pip install --upgrade pip-tools
-    pip-compile
+    # install exactly the pinned versions (run `just up` to update them)
     pip-sync
     echo "Complete checkup of code: lint and test coverage"
     just check
@@ -110,7 +106,7 @@ up:
 vfup projectenv:
     vf deactivate
     vf new {{projectenv}}
-    just startup
+    just install
 
 # install pre-commit hooks (just lint) and pre-push hooks (just test)
 install-hooks:
@@ -129,7 +125,7 @@ ruff-hook:
 setenv VIRTUALENV:
     @echo Create virtualenv and use it to install requirements
     virtualenv -p python3 {{VIRTUALENVS_DIR}}/{{VIRTUALENV}}
-    {{VIRTUALENVS_DIR}}/{{VIRTUALENV}}/bin/python -m pip install -r requirements-dev.txt
+    {{VIRTUALENVS_DIR}}/{{VIRTUALENV}}/bin/python -m pip install -r requirements.txt
     @echo Now please activate the virtualenv, then call \"just doc\".
 
 @_mypy:
@@ -191,7 +187,7 @@ setenv VIRTUALENV:
 # ensure that git repo is clean for commit
 # (contains only staged files in the index, not in the worktree)
 @_index-only:
-    # Fail if there are untracked files
+    # Fail if there are unstaged changes in the worktree
     git diff-files --quiet --ignore-submodules -- || just _fail "Unstaged changes in index."
     # Fail if the worktree is totally clean (nothing to commit)
     git status -s | grep '^' || just _fail "Nothing to commit."
@@ -225,8 +221,6 @@ setenv VIRTUALENV:
 
 # WARNING! Remove untracked stuff (git clean -idx)! Useful to clean artifacts.
 clean:
-    # NB: after this, you will need to recompile cython files
-    # (\"python setup.py install\" or \"just compile\")
     git clean -idx  # '-i' list untracked files and ask for confirmation
 
 # open a file if possible, else print an alert but do NOT fail

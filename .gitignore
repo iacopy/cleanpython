@@ -37,6 +37,7 @@ coverage.xml
 
 # Documentation
 docs/build
+site/
 
 # pyenv
 .python-version
@@ -48,3 +49,8 @@ ENV/
 
 # mypy
 .mypy_cache/
+
+# pytest, pytest-benchmark and ruff caches
+.pytest_cache/
+.benchmarks/
+.ruff_cache/
