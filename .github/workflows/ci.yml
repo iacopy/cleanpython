@@ -1,5 +1,5 @@
-# This workflow will install Python dependencies, run tests and lint with a single version of Python
-# For more information see: https://help.github.com/actions/language-and-framework-guides/using-python-with-github-actions
+# This workflow will install Python dependencies, run tests and lint with several versions of Python
+# For more information see: https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-python
 
 name: Testing
 
@@ -9,33 +9,34 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   build:
 
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
         os: [ubuntu-latest, windows-latest]
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Set up ${{ matrix.python-version }}
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
+        cache: pip
     - name: Install just
-      uses: extractions/setup-just@v3
-    - name: Install dependencies
+      uses: extractions/setup-just@v4
+    - name: Install dependencies (pinned in requirements.txt)
       run: |
-        just install
-    - name: Lint with mypy, pylint, and ruff
+        python -m pip install --upgrade pip
+        python -m pip install -r requirements.txt
+    - name: Lint, test and check coverage
       run: |
-        just lint
-    - name: Test with pytest
+        just check
+    - name: Build documentation
       run: |
-        just cov
-    - name: Test & publish code coverage
-      # https://github.com/marketplace/actions/code-climate-coverage-action
-      uses: paambaati/codeclimate-action@v3.0.0
-      env:
-        CC_TEST_REPORTER_ID: 495554b5189c33d77f3404148524a617700107caa4fb990963753099aa3fc86c
+        just doc
