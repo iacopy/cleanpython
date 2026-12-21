@@ -2,9 +2,7 @@
 
 [![Testing](https://github.com/iacopy/cleanpython/actions/workflows/ci.yml/badge.svg)](https://github.com/iacopy/cleanpython/actions/workflows/ci.yml)
 [![pages-build-deployment](https://github.com/iacopy/cleanpython/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/iacopy/cleanpython/actions/workflows/pages/pages-build-deployment)
-[![Maintainability](https://api.codeclimate.com/v1/badges/142fbb415a2d6f66b804/maintainability)](https://codeclimate.com/github/iacopy/cleanpython/maintainability)
-[![Test Coverage](https://api.codeclimate.com/v1/badges/142fbb415a2d6f66b804/test_coverage)](https://codeclimate.com/github/iacopy/cleanpython/test_coverage)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
 A [Python3](https://docs.python.org/3/) project model with several useful, standard
 and integrated tools to help you write clean, tested code by following
@@ -24,7 +22,8 @@ Read [here](https://www.butterfly.com.au/blog/website-development/clean-high-qua
 - [Hypothesis](https://hypothesis.readthedocs.io)
     - \"property based testing\"
     - really useful to find unexpected edge cases to test
-    - NB: no test examples, so far, in this repo
+    - NB: not installed by default and no test examples, so far, in this repo
+      (add `hypothesis` to `requirements.in` to use it)
 
 - [Mypy](http://mypy.readthedocs.io)
     - static type checker for Python
@@ -57,8 +56,8 @@ Read [here](https://www.butterfly.com.au/blog/website-development/clean-high-qua
 
 - [Pip-tools](https://github.com/jazzband/pip-tools/)
     - Simplifies updating requirements.
-    - `pip-compile requirements.in` generates requirements.txt
-    - `pip-sync` installs from requirements.txt
+    - `pip-compile requirements.in` generates requirements.txt (run it after editing requirements.in)
+    - `pip-sync` installs exactly the versions pinned in requirements.txt (`just install` does it)
     - You can also have dev-requirements if you want
 
 - [just](https://github.com/casey/just)
@@ -82,11 +81,13 @@ Then rename the project strings to your own name using the `just rename` command
 
     just rename <project-name> <author>
 
-Alternatively, you clone the repository or download the archive and extract it in your project. Then initialize the git repo:
+Alternatively, you clone the repository or download the archive and extract it in your project.
+Then reset the git history (warning: it deletes the `.git` folder) and rename the project:
 
-    just init <project-name> <author>
+    just ginit
+    just rename <project-name> <author>
 
-It will create the first commit with the skeleton files.
+`just ginit` creates the first commit with the skeleton files.
 
 ### First step
 
@@ -107,9 +108,9 @@ To install hook to check code when commit:
 
 If you want to add badges to your project associated with the actions setup in `.github/workflows`, you can use the following command:
 
-    just badges <repo-name> <username>
+    just badges <username> <repo-name>
 
-This adds three badges to the README.md file. Then commit and push the changes.
+This adds two badges (tests and GitHub Pages) to the README.md file. Then commit and push the changes.
 
 To setup GitHub Pages, you have to create a branch named `gh-pages` and push it to the remote repository.
 
