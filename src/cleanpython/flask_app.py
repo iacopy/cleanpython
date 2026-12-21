@@ -12,7 +12,7 @@ app = Flask(__name__)
 
 
 @app.route("/hello")
-def hello_world():
+def hello_world() -> str:
     """
     A simple route that returns a string.
     """
@@ -20,7 +20,7 @@ def hello_world():
 
 
 @app.route("/", methods=["GET", "POST"])
-def index():
+def index() -> str:
     """
     The index page, with a form to submit text for processing.
     """
@@ -32,4 +32,6 @@ def index():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    # Never enable debug mode here: the Werkzeug debugger allows remote code execution.
+    # For local development use: flask --app cleanpython.flask_app run --debug
+    app.run()
